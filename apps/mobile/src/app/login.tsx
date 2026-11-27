@@ -1,3 +1,4 @@
+import { openLink } from "@/lib/open-link";
 import * as WebBrowser from "expo-web-browser";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -54,7 +55,7 @@ export default function Login() {
         />
         {mode === "signup" && <P muted>At least 10 characters. By signing up you confirm you are 18+ and agree to the terms and privacy policy.</P>}
       </Card>
-      <Button title="Forgot password?" kind="secondary" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/forgot-password`)} />
+      <Button title="Forgot password?" kind="secondary" onPress={() => openLink(`${WEB_URL}/forgot-password`)} />
     </Screen>
   );
 }

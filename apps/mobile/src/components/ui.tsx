@@ -8,6 +8,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
  */
 export const brand = { saffron: "#FF9933", green: "#138808", navy: "#000080", danger: "#C2362B" };
 
+/** Android draws a blue ripple and cursor unless told otherwise: use ours everywhere. */
+export const ripple = { color: "rgba(255,153,51,0.25)" };
+
 export function useColors() {
   const dark = useColorScheme() === "dark";
   return dark
@@ -52,7 +55,7 @@ export function Card({ children, style, onPress }: { children: ReactNode; style?
   const box: ViewStyle = { backgroundColor: c.surface, borderColor: c.border, borderWidth: 2, borderRadius: 8, padding: 14, gap: 6, shadowColor: c.ink, shadowOffset: { width: 4, height: 4 }, shadowOpacity: 1, shadowRadius: 0, elevation: 4 };
   if (!onPress) return <View style={[box, style]}>{children}</View>;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [box, style, pressed && { transform: [{ translateX: 2 }, { translateY: 2 }], shadowOffset: { width: 2, height: 2 } }]}>
+    <Pressable onPress={onPress} android_ripple={ripple} style={({ pressed }) => [box, style, pressed && { transform: [{ translateX: 2 }, { translateY: 2 }], shadowOffset: { width: 2, height: 2 } }]}>
       {children}
     </Pressable>
   );
@@ -67,6 +70,7 @@ export function Button({ title, onPress, kind = "primary", disabled = false }: {
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
+      android_ripple={ripple}
       style={({ pressed }) => [styles.button, { backgroundColor: bg, borderColor: c.border, opacity: disabled ? 0.5 : 1 }, pressed && { transform: [{ translateX: 2 }, { translateY: 2 }] }]}
     >
       <Text style={{ color: fg, fontWeight: "800", fontSize: 15 }}>{title}</Text>
@@ -80,7 +84,7 @@ export function Field(props: TextInputProps & { label: string }) {
   return (
     <View style={{ gap: 4 }}>
       <Text style={{ color: c.text, fontWeight: "600" }}>{label}</Text>
-      <TextInput placeholderTextColor={c.muted} {...rest} style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.surface }, style]} />
+      <TextInput placeholderTextColor={c.muted} cursorColor={brand.saffron} selectionColor={brand.saffron} selectionHandleColor={brand.saffron} underlineColorAndroid="transparent" {...rest} style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.surface }, style]} />
     </View>
   );
 }
@@ -88,7 +92,7 @@ export function Field(props: TextInputProps & { label: string }) {
 export function Chip({ label, active = false, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
   const c = useColors();
   return (
-    <Pressable onPress={onPress} style={[styles.chip, { borderColor: c.border, backgroundColor: active ? brand.saffron : c.surface }]}>
+    <Pressable onPress={onPress} android_ripple={ripple} style={[styles.chip, { borderColor: c.border, backgroundColor: active ? brand.saffron : c.surface }]}>
       <Text style={{ color: active ? "#111" : c.text, fontWeight: "700", fontSize: 13 }}>{label}</Text>
     </Pressable>
   );
@@ -99,6 +103,32 @@ export function Badge({ label, color }: { label: string; color?: string }) {
   return (
     <View style={{ borderWidth: 1.5, borderColor: color ?? c.border, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1, alignSelf: "flex-start", backgroundColor: color ?? "transparent" }}>
       <Text style={{ color: color ? "#fff" : c.text, fontSize: 11, fontWeight: "800" }}>{label.toUpperCase()}</Text>
+    </View>
+  );
+}
+
+/** A section heading with an optional "See all" link on the right. */
+export function Section({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const c = useColors();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 10 }}>
+      <Text style={{ color: c.text, fontSize: 19, fontWeight: "900" }}>{title}</Text>
+      {action && (
+        <Pressable onPress={onAction} hitSlop={10}>
+          <Text style={{ color: brand.saffron, fontWeight: "800" }}>{action} →</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+/** A thin saffron-white-green strip (colours only, never the flag). */
+export function Tricolour({ height = 6 }: { height?: number }) {
+  return (
+    <View style={{ flexDirection: "row", height, borderRadius: height / 2, overflow: "hidden" }}>
+      <View style={{ flex: 1, backgroundColor: brand.saffron }} />
+      <View style={{ flex: 1, backgroundColor: "#fff" }} />
+      <View style={{ flex: 1, backgroundColor: brand.green }} />
     </View>
   );
 }

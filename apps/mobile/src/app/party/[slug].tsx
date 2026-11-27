@@ -1,4 +1,4 @@
-import * as WebBrowser from "expo-web-browser";
+import { openLink } from "@/lib/open-link";
 import { useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
 import { Badge, brand, Card, DoneNotDone, P, Screen, State, Title, useColors } from "@/components/ui";
@@ -33,7 +33,7 @@ export default function Party() {
                 {m.title} · {m.formedGovernment ? "formed the government" : "didn't form the government"}
               </P>
               {m.promises.map((pr) => (
-                <Card key={pr.id} onPress={pr.evidenceUrl ? () => WebBrowser.openBrowserAsync(pr.evidenceUrl!) : undefined}>
+                <Card key={pr.id} onPress={pr.evidenceUrl ? () => openLink(pr.evidenceUrl!) : undefined}>
                   <Text style={{ color: c.text, fontWeight: "700" }}>{pr.text}</Text>
                   <Badge label={LABEL[pr.status] ?? pr.status} color={COLOR[pr.status]} />
                   {pr.statusNote && <P muted>{pr.statusNote}</P>}

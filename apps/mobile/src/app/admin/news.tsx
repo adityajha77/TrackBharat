@@ -1,4 +1,4 @@
-import * as WebBrowser from "expo-web-browser";
+import { openLink } from "@/lib/open-link";
 import { useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
 import type { NewsItem } from "@trackbharat/shared";
@@ -52,7 +52,7 @@ function Story({ item, onDone }: { item: NewsItem; onDone: () => void }) {
   return (
     <Card>
       <Text style={{ color: item.fromFeed ? c.muted : brand.saffron, fontWeight: "800", fontSize: 12 }}>{item.fromFeed ? item.sourceName : `Suggested by a citizen · ${item.sourceName}`}</Text>
-      <Text style={{ color: c.text, fontWeight: "800" }} onPress={() => WebBrowser.openBrowserAsync(item.url)}>
+      <Text style={{ color: c.text, fontWeight: "800" }} onPress={() => openLink(item.url)}>
         {item.headline} ↗
       </Text>
       {!open ? (

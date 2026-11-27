@@ -1,4 +1,4 @@
-import * as WebBrowser from "expo-web-browser";
+import { openLink } from "@/lib/open-link";
 import { useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
 import { Badge, brand, Button, Card, P, Screen, State, Title, useColors } from "@/components/ui";
@@ -46,7 +46,7 @@ export default function Constituency() {
               </P>
             </Card>
           ))}
-          <Button title="Full report card on the website" kind="secondary" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/constituency/${slug}`)} />
+          <Button title="Full report card on the website" kind="secondary" onPress={() => openLink(`${WEB_URL}/constituency/${slug}`)} />
         </>
       )}
     </Screen>

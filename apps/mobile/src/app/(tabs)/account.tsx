@@ -1,4 +1,4 @@
-import * as WebBrowser from "expo-web-browser";
+import { openLink } from "@/lib/open-link";
 import { router } from "expo-router";
 import { Text } from "react-native";
 import { Badge, brand, Button, Card, P, Screen, State, Title, useColors } from "@/components/ui";
@@ -60,8 +60,8 @@ function Links() {
   return (
     <Card>
       <P muted>Reporting a local problem with a photo, settings and the full site:</P>
-      <Button title="Open track-bharat.vercel.app" kind="secondary" onPress={() => WebBrowser.openBrowserAsync(WEB_URL)} />
-      <Button title="Privacy policy" kind="secondary" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/privacy`)} />
+      <Button title="Open track-bharat.vercel.app" kind="secondary" onPress={() => openLink(WEB_URL)} />
+      <Button title="Privacy policy" kind="secondary" onPress={() => openLink(`${WEB_URL}/privacy`)} />
     </Card>
   );
 }

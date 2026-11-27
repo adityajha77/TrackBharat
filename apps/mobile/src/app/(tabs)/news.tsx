@@ -1,4 +1,4 @@
-import * as WebBrowser from "expo-web-browser";
+import { openLink } from "@/lib/open-link";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
@@ -19,7 +19,7 @@ export default function News() {
   const verified = useLoad(() => api.news(), []);
   const heads = useLoad(() => api.headlines(state), [state]);
   const [suggest, setSuggest] = useState({ open: false, url: "", headline: "", busy: false });
-  const open = (url: string) => WebBrowser.openBrowserAsync(url);
+  const open = (url: string) => openLink(url);
 
   const send = async () => {
     setSuggest((s) => ({ ...s, busy: true }));

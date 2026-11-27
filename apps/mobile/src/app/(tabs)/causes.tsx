@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import type { Cause } from "@trackbharat/shared";
-import { brand, Card, P, Screen, State, Title, useColors } from "@/components/ui";
+import { brand, Card, P, ripple, Screen, State, Title, useColors } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useLoad } from "@/lib/use-load";
@@ -56,6 +56,7 @@ function CauseCard({ cause, signedIn, onVoted }: { cause: Cause; signedIn: boole
       <Pressable
         disabled={busy}
         onPress={() => vote(value)}
+        android_ripple={ripple}
         style={{ flex: 1, borderWidth: 2, borderColor: c.border, borderRadius: 8, paddingVertical: 10, alignItems: "center", backgroundColor: active ? (value === 1 ? brand.green : brand.danger) : c.surface }}
       >
         <Text style={{ color: active ? "#fff" : c.text, fontWeight: "800" }}>

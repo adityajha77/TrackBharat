@@ -3,7 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { brand } from "@/components/ui";
+import { brand, useColors } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/lib/auth";
 
 SplashScreen.preventAutoHideAsync();
@@ -14,9 +14,13 @@ SplashScreen.preventAutoHideAsync();
  */
 export default function RootLayout() {
   const scheme = useColorScheme();
+  const c = useColors();
+  // Our colours instead of the default iOS blue (back arrows, links, headers).
+  const base = scheme === "dark" ? DarkTheme : DefaultTheme;
+  const theme = { ...base, colors: { ...base.colors, primary: brand.saffron, background: c.bg, card: c.bg, text: c.text, border: c.border } };
   return (
     <SafeAreaProvider>
-      <ThemeProvider value={scheme === "dark" ? DarkTheme : DefaultTheme}>
+      <ThemeProvider value={theme}>
         <AuthProvider>
           <Screens />
         </AuthProvider>
@@ -27,13 +31,14 @@ export default function RootLayout() {
 
 function Screens() {
   const { ready } = useAuth();
+  const c = useColors();
   // Keep the splash screen until we know whether someone is signed in.
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
   if (!ready) return null;
   return (
-    <Stack screenOptions={{ headerTintColor: brand.saffron, headerBackTitle: "Back" }}>
+    <Stack screenOptions={{ headerTintColor: c.text, headerBackTitle: "Back", headerShadowVisible: false, headerTitleStyle: { fontWeight: "900" }, contentStyle: { backgroundColor: c.bg } }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="area/[pincode]" options={{ title: "Your area" }} />
       <Stack.Screen name="constituency/[slug]" options={{ title: "Report card" }} />
