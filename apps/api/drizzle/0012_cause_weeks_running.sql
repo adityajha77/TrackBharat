@@ -1,0 +1,1 @@
+ALTER TABLE "weekly_causes" ADD COLUMN "weeks_running" integer DEFAULT 1 NOT NULL;

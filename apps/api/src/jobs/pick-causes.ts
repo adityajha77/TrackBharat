@@ -15,6 +15,11 @@ export const CAUSES_PER_WEEK = 5;
  * Quiet weeks: if fewer than 3 categories had activity, the window widens to 4
  * weeks so the home page is never empty on a young site.
  *
+ * CARRY FORWARD: when a category is a cause again (it was one last week too),
+ * it continues instead of starting over: the moderator's wording, the pin and
+ * everyone's votes come along, and weeks_running goes up by one. A week with no
+ * new activity at all keeps last week's causes rather than showing nothing.
+ *
  * Idempotent: re-running refreshes the numbers but keeps moderator edits
  * (title, blurb, pinned): ON CONFLICT updates the counts only.
  */
@@ -51,12 +56,38 @@ export async function pickCauses(db: Database, weekStart: string = weekStartIST(
     window = "4 weeks";
   }
 
-  for (const r of rows) {
-    await db.execute(sql`
-      INSERT INTO weekly_causes (week_start, category, issue_count, state_count, examples)
-      VALUES (${weekStart}, ${r.category}, ${r.issue_count}, ${r.state_count}, ${JSON.stringify(r.examples)}::jsonb)
-      ON CONFLICT (week_start, category) DO UPDATE
-        SET issue_count = EXCLUDED.issue_count, state_count = EXCLUDED.state_count, examples = EXCLUDED.examples`);
+  const lastWeek = previousWeek(weekStart);
+  let carried = 0;
+  if (rows.length === 0) {
+    // Nothing new anywhere: keep last week's causes running.
+    const prev = await db.execute<{ category: string; issue_count: number; state_count: number; examples: { id: number; title: string }[] }>(
+      sql`SELECT category, issue_count, state_count, examples FROM weekly_causes WHERE week_start = ${lastWeek}`,
+    );
+    rows = prev.rows;
+    window = "carried from last week";
   }
-  return { weekStart, picked: rows.length, window };
+
+  for (const r of rows) {
+    const { rows: ins } = await db.execute<{ id: number; weeks_running: number }>(sql`
+      INSERT INTO weekly_causes (week_start, category, title, blurb, pinned, weeks_running, issue_count, state_count, examples)
+      SELECT ${weekStart}, ${r.category}, p.title, p.blurb, coalesce(p.pinned, false), coalesce(p.weeks_running, 0) + 1,
+             ${r.issue_count}, ${r.state_count}, ${JSON.stringify(r.examples)}::jsonb
+      FROM (SELECT 1) one
+      LEFT JOIN weekly_causes p ON p.week_start = ${lastWeek} AND p.category = ${r.category}
+      ON CONFLICT (week_start, category) DO UPDATE
+        SET issue_count = EXCLUDED.issue_count, state_count = EXCLUDED.state_count, examples = EXCLUDED.examples
+      RETURNING id, weeks_running`);
+    const cause = ins[0];
+    if (cause && cause.weeks_running > 1) {
+      carried++;
+      // Bring everyone's votes along (a vote someone already changed this week wins).
+      await db.execute(sql`
+        INSERT INTO cause_votes (user_id, cause_id, value, counted)
+        SELECT v.user_id, ${cause.id}, v.value, v.counted
+        FROM cause_votes v JOIN weekly_causes p ON p.id = v.cause_id
+        WHERE p.week_start = ${lastWeek} AND p.category = ${r.category}
+        ON CONFLICT (user_id, cause_id) DO NOTHING`);
+    }
+  }
+  return { weekStart, picked: rows.length, carried, window };
 }

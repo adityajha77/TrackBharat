@@ -29,6 +29,8 @@ export const Cause = z.object({
   stateCount: z.number().int(),
   examples: z.array(z.object({ id: z.number().int(), title: z.string() })),
   pinned: z.boolean(),
+  /** Weeks in a row this has been one of India's causes (1 = new this week). */
+  weeksRunning: z.number().int().default(1),
   up: z.number().int(),
   down: z.number().int(),
   myVote: MyVote,

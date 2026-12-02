@@ -18,8 +18,8 @@ export async function SiteHeader() {
         <span className="flex-1 bg-flag-white" />
         <span className="flex-1 bg-flag-green" />
       </div>
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
+        <Link href="/" className="flex min-w-0 items-center gap-2 text-base font-bold tracking-tight sm:text-lg">
           <Logo />
           <span>
             Track<span className="text-saffron">Bharat</span>
@@ -39,9 +39,9 @@ export async function SiteHeader() {
             ))}
           </MoreMenu>
         </nav>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {/* Reads the current URL (to switch language on the same page) → its own Suspense boundary */}
-          <Suspense fallback={<span className="inline-block h-9 w-24 rounded-md bg-surface-muted" />}>
+          <Suspense fallback={<span className="inline-block h-9 w-14 rounded-md bg-surface-muted sm:w-24" />}>
             <LanguageSwitcher />
           </Suspense>
           <ThemeToggle />

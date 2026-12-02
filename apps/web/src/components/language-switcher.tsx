@@ -21,7 +21,9 @@ export function LanguageSwitcher() {
         className="brutal-sm press flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md bg-surface px-2.5 text-sm font-semibold"
       >
         <Languages className="size-4" aria-hidden />
-        <span>{current.name}</span>
+        {/* Phones: the short code (EN, हि…) so the header fits a 360px screen */}
+        <span className="sm:hidden">{current.code.toUpperCase()}</span>
+        <span className="hidden sm:inline">{current.name}</span>
       </summary>
       <ul className="brutal absolute end-0 z-50 mt-2 grid w-64 grid-cols-2 gap-1 rounded-md bg-surface p-1.5">
         {LOCALES.map((l) => (

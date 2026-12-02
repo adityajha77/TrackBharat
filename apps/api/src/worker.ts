@@ -36,6 +36,19 @@ async function runWeekly(weekStart?: string) {
 
 async function runNews() {
   log("news done", { feeds: await news.fetchFeeds() });
+  await catchUpWeekly();
+}
+
+/**
+ * CATCH-UP: GitHub's timers are sometimes late or skipped. The news job runs
+ * every 2 hours, so it also checks: does this week have its causes yet? If not,
+ * run the weekly jobs now. The week then turns over within 2 hours at worst.
+ */
+async function catchUpWeekly() {
+  const last = previousWeek(weekStartIST());
+  const { rows } = await db.execute(sql`SELECT 1 FROM weekly_issue_rankings WHERE week_start = ${last} LIMIT 1`);
+  const { rows: causes } = await db.execute(sql`SELECT 1 FROM weekly_causes WHERE week_start = ${weekStartIST()} LIMIT 1`);
+  if (!rows.length || !causes.length) await runWeekly(last);
 }
 
 if (process.argv.includes("--news")) {
@@ -51,11 +64,8 @@ if (process.argv.includes("--news")) {
   const newsJob = new Cron("15 */2 * * *", { timezone: "Asia/Kolkata", protect: true }, () => runNews().catch((e) => log("news failed", { error: String(e) })));
   log("scheduled", { weekly: job.nextRun()?.toISOString(), news: newsJob.nextRun()?.toISOString() });
 
-  // CATCH-UP: if the worker was down on Monday, compute last week now.
-  const last = previousWeek(weekStartIST());
-  const { rows } = await db.execute(sql`SELECT 1 FROM weekly_issue_rankings WHERE week_start = ${last} LIMIT 1`);
-  const { rows: causes } = await db.execute(sql`SELECT 1 FROM weekly_causes WHERE week_start = ${weekStartIST()} LIMIT 1`);
-  if (!rows.length || !causes.length) await runWeekly(last);
+  // If the worker was down on Monday, compute last week now.
+  await catchUpWeekly();
 
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, async () => {

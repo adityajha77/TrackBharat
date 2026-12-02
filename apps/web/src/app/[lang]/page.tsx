@@ -103,6 +103,30 @@ export default async function HomePage() {
         </figure>
       </section>
 
+      {/* ---------------- Our ideology: big, right after the motto, so nobody misses who we are ---------------- */}
+      <section aria-labelledby="ideology" className="border-b-2 border-ink bg-surface">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20">
+          <h2 id="ideology" className="text-balance text-4xl font-black tracking-tight sm:text-6xl">
+            {t.home.ideologyTitle}
+          </h2>
+          <ol className="mt-10 grid gap-5 md:grid-cols-3">
+            {principles.map((p, i) => (
+              <li key={p.title} className="brutal reveal flex flex-col rounded-md bg-background p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <span className={`grid size-12 shrink-0 place-items-center rounded-md border-2 border-ink font-mono text-xl font-black text-neutral-950 ${["bg-saffron", "bg-white", "bg-green"][i % 3]}`}>{i + 1}</span>
+                  <p.icon className="size-7 text-flag-green dark:text-green" aria-hidden />
+                </div>
+                <h3 className="mt-5 text-2xl font-black leading-tight sm:text-3xl">{p.title}</h3>
+                <p className="mt-3 text-pretty text-lg leading-relaxed text-muted">{p.body}</p>
+              </li>
+            ))}
+          </ol>
+          <ButtonLink href="/ideology" variant="dark" size="lg" className="mt-10">
+            {t.home.ideologyCta} <ArrowRight className="size-5" aria-hidden />
+          </ButtonLink>
+        </div>
+      </section>
+
       {/* ---------------- What we do: 3 steps ---------------- */}
       <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-16">
         <Eyebrow>{t.home.whatTitle}</Eyebrow>
@@ -191,25 +215,6 @@ export default async function HomePage() {
               </span>
             </div>
           </Link>
-        </div>
-      </section>
-
-      {/* ---------------- Our ideology ---------------- */}
-      <section className="border-t-2 border-ink bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-16">
-          <Eyebrow>{t.home.ideologyTitle}</Eyebrow>
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
-            {principles.map((p) => (
-              <div key={p.title} className="brutal reveal rounded-md bg-background p-5">
-                <p.icon className="size-6 text-flag-green dark:text-green" aria-hidden />
-                <h3 className="mt-4 text-lg font-bold">{p.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{p.body}</p>
-              </div>
-            ))}
-          </div>
-          <ButtonLink href="/ideology" variant="dark" size="sm" className="mt-8">
-            {t.home.ideologyCta} <ArrowRight className="size-4" aria-hidden />
-          </ButtonLink>
         </div>
       </section>
 

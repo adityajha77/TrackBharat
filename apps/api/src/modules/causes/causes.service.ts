@@ -23,6 +23,7 @@ type CauseRow = {
   state_count: number;
   examples: { id: number; title: string }[];
   pinned: boolean;
+  weeks_running: number;
   up: number;
   down: number;
   my_vote: number | null;
@@ -50,7 +51,7 @@ export function createCausesService(db: Database, now: () => Date = () => new Da
     async current(user: PublicUser | null): Promise<CausesResponse> {
       const weekStart = weekStartIST(now());
       const { rows } = await db.execute<CauseRow>(sql`
-        SELECT c.id, c.category, c.title, c.blurb, c.issue_count, c.state_count, c.examples, c.pinned,
+        SELECT c.id, c.category, c.title, c.blurb, c.issue_count, c.state_count, c.examples, c.pinned, c.weeks_running,
                count(v.*) FILTER (WHERE v.counted AND v.value = 1)::int AS up,
                count(v.*) FILTER (WHERE v.counted AND v.value = -1)::int AS down,
                ${user ? sql`(SELECT value FROM cause_votes m WHERE m.cause_id = c.id AND m.user_id = ${user.id})` : sql`NULL`}::int AS my_vote
@@ -72,6 +73,7 @@ export function createCausesService(db: Database, now: () => Date = () => new Da
           stateCount: r.state_count,
           examples: r.examples ?? [],
           pinned: r.pinned,
+          weeksRunning: r.weeks_running,
           up: r.up,
           down: r.down,
           myVote: r.my_vote === 1 ? 1 : r.my_vote === -1 ? -1 : 0,

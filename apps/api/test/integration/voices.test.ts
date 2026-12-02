@@ -32,7 +32,7 @@ describe.skipIf(!url)("Phase 3b on Postgres", () => {
   });
 
   afterAll(async () => {
-    await db.execute(sql`DELETE FROM weekly_causes WHERE week_start = '2032-03-15'`);
+    await db.execute(sql`DELETE FROM weekly_causes WHERE week_start IN ('2032-03-15', '2032-03-22')`);
     await db.execute(sql`DELETE FROM issues WHERE constituency_id = ${ids.seat}`);
     await db.execute(sql`DELETE FROM constituencies WHERE id = ${ids.seat}`);
     await db.execute(sql`DELETE FROM users WHERE email LIKE 'voice%@test.local'`);
@@ -94,5 +94,17 @@ describe.skipIf(!url)("Phase 3b on Postgres", () => {
     await db.execute(sql`UPDATE weekly_causes SET pinned = true WHERE id = ${water.id}`);
     await pickCauses(db, "2032-03-15");
     expect((await causes.current(user(1))).causes.find((c) => c.id === water.id)).toMatchObject({ pinned: true, myVote: 1 });
+  });
+
+  it("a cause that is on top again next week carries forward its pin and votes", async () => {
+    // A quiet next week (no new reports): last week's causes keep running.
+    const res = await pickCauses(db, "2032-03-22");
+    expect(res.carried).toBeGreaterThan(0);
+    const causes = createCausesService(db, () => new Date("2032-03-24T06:00:00Z"));
+    const water = (await causes.current(user(1))).causes.find((c) => c.category === "WATER")!;
+    expect(water).toMatchObject({ weeksRunning: 2, pinned: true, myVote: 1, up: 2, down: 0 });
+    // Running the pick again doesn't double anything.
+    await pickCauses(db, "2032-03-22");
+    expect((await causes.current(user(1))).causes.find((c) => c.id === water.id)).toMatchObject({ weeksRunning: 2, up: 2 });
   });
 });

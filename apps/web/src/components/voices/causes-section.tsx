@@ -57,7 +57,11 @@ function CauseCard({ cause, rank, signedIn, title, t }: { cause: Cause; rank: nu
             </p>
           </div>
         </div>
-        {cause.pinned ? (
+        {cause.weeksRunning > 1 ? (
+          <Stamp className="text-green" tilt={-3}>
+            {fmt(t.causes.running, { n: cause.weeksRunning })}
+          </Stamp>
+        ) : cause.pinned ? (
           <Stamp className="text-primary" tilt={4}>
             <Pin className="mr-1 inline size-3" aria-hidden />
             {t.causes.pinned}

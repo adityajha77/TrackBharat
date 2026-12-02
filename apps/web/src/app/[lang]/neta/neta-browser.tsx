@@ -61,7 +61,7 @@ export function NetaBrowser({ data, labels }: { data: NetaResponse; labels: Labe
         ))}
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_16rem]">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_16rem]">
         <label className="relative block">
           <span className="sr-only">{labels.search}</span>
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
@@ -72,7 +72,7 @@ export function NetaBrowser({ data, labels }: { data: NetaResponse; labels: Labe
             className="w-full rounded-md border-2 border-ink bg-surface py-2.5 pl-9 pr-3 text-sm outline-none focus:shadow-[3px_3px_0_var(--ink)]"
           />
         </label>
-        <select value={state} onChange={(e) => setState(e.target.value)} aria-label={labels.allStates} className="rounded-md border-2 border-ink bg-surface px-3 py-2.5 text-sm">
+        <select value={state} onChange={(e) => setState(e.target.value)} aria-label={labels.allStates} className="w-full min-w-0 rounded-md border-2 border-ink bg-surface px-3 py-2.5 text-sm">
           <option value="">{labels.allStates}</option>
           {data.states.map((s) => (
             <option key={s.state} value={s.state}>
@@ -91,7 +91,7 @@ export function NetaBrowser({ data, labels }: { data: NetaResponse; labels: Labe
             <h2 className="flex items-baseline gap-3 border-b-2 border-ink pb-1 text-xl font-black">
               {st} <span className="font-mono text-xs font-normal text-muted">{fmt(labels.seats, { n: netas.length })}</span>
             </h2>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {netas.map((n) => (
                 <li key={n.seat.slug}>
                   <Link href={`/constituency/${n.seat.slug}`} className="brutal-sm press flex h-full items-center gap-3 rounded-md bg-surface p-3">

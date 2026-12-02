@@ -620,6 +620,8 @@ export const weeklyCauses = pgTable(
     stateCount: integer("state_count").notNull().default(0),
     examples: jsonb("examples").$type<{ id: number; title: string }[]>().notNull().default([]),
     pinned: boolean("pinned").notNull().default(false),
+    /** How many weeks in a row this category has been a cause (1 = new this week). */
+    weeksRunning: integer("weeks_running").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("weekly_causes_week_category_uq").on(t.weekStart, t.category)],

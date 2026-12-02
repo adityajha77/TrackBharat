@@ -81,6 +81,20 @@
   * {
     border-color: var(--border);
   }
+  /* Phones zoom the whole page out if anything pokes past the edge: never let it.
+     `clip` (not `hidden`) keeps the sticky header working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  /* iPhones zoom in on fields with text under 16px: keep them at 16 on phones. */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
   body {
     background: var(--background);
     color: var(--foreground);
