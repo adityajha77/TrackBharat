@@ -62,6 +62,9 @@ export function ContactForm() {
       setSentTo(get("email"));
       form.reset();
       setStatus("sent");
+      // The thank-you note is shorter than the form, so jump back to the top where it's seen.
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
     } catch {
       setStatus("error");
     }
